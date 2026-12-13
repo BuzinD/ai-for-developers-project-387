@@ -1,12 +1,18 @@
 # Запись на звонок
 
 
-[![hexlet-check](https://github.com/BuzinD/ai-for-developers-project-386/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/BuzinD/ai-for-developers-project-386/actions)
+[![hexlet-check](https://github.com/BuzinD/ai-for-developers-project-387/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/BuzinD/ai-for-developers-project-387/actions)
 
 Разработайте совместно с ИИ сервис для бронирования календаря
 
 Учебный проект Хекслета: https://ru.hexlet.io/programs/ai-for-developers
 Как это должно работать: https://files.hexlet.app/a/2ipc5m
+
+## Трекер и материалы первого проекта
+
+Задачи и спецификации проекта 387 ведём в [локальном трекере](https://github.com/BuzinD/ai-for-developers-project-387/tree/master/.scratch). [Правила работы с тикетами](docs/agents/issue-tracker.md).
+
+В проекте 386 зафиксированы [исходная спецификация](https://github.com/BuzinD/ai-for-developers-project-386/blob/14314eb231abdd5a5d5674da7bed89acf0c730cf/.scratch/call-booking/spec.md), [карта решений](https://github.com/BuzinD/ai-for-developers-project-386/blob/14314eb231abdd5a5d5674da7bed89acf0c730cf/.scratch/call-booking/map.md) и [решение о данных гостя](https://github.com/BuzinD/ai-for-developers-project-386/blob/14314eb231abdd5a5d5674da7bed89acf0c730cf/.scratch/call-booking/issues/01-booking-data.md#answer).
 
 ## Сценарий записи на звонок
 
@@ -28,8 +34,8 @@
 Установите GNU Make и mise `2026.11.16`. Версии Go, Node.js, npm, Java и инструментов проверок указаны в `mise.toml`. `make install` устанавливает инструменты и через хук mise `postinstall` готовит зависимости. [Релиз mise](https://github.com/jdx/mise/releases/tag/v2026.11.16)
 
 ```bash
-git clone https://github.com/BuzinD/ai-for-developers-project-386.git
-cd ai-for-developers-project-386
+git clone https://github.com/BuzinD/ai-for-developers-project-387.git
+cd ai-for-developers-project-387
 make install
 make hooks
 ```

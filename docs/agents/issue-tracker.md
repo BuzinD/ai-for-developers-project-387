@@ -1,5 +1,7 @@
 # Local Markdown issue tracker
 
+Use [project 387's tracker](https://github.com/BuzinD/ai-for-developers-project-387/tree/master/.scratch) for current work. The copied booking tickets document project 386. See the [original specification](https://github.com/BuzinD/ai-for-developers-project-386/blob/14314eb231abdd5a5d5674da7bed89acf0c730cf/.scratch/call-booking/spec.md) and [decision map](https://github.com/BuzinD/ai-for-developers-project-386/blob/14314eb231abdd5a5d5674da7bed89acf0c730cf/.scratch/call-booking/map.md) for context.
+
 - Keep one directory per feature under `.scratch/<feature>/`.
 - Save the spec as `.scratch/<feature>/spec.md`.
 - Save each ticket as `.scratch/<feature>/issues/<NN>-<slug>.md`, numbered from `01`.
