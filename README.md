@@ -16,9 +16,11 @@
 
 ## OpenCode в GitHub Actions
 
-[Workflow OpenCode](.github/workflows/opencode.yml) отвечает на вопросы, готовит спецификации и тикеты, а по запросу вносит изменения через PR. Модель — `openai/gpt-6-luna`. Команды `mentions` — `/opencode` и `/oc`.
+[Workflow OpenCode](.github/workflows/opencode.yml) отвечает на вопросы, готовит спецификации и тикеты, а по запросу вносит изменения через PR. Модель — `opencode/big-pickle`. Команды `mentions` — `/opencode` и `/oc`.
 
-Перед первым запуском установите [OpenCode GitHub App](https://github.com/apps/opencode-agent) для проекта 387 и добавьте `OPENAI_API_KEY` в [Settings → Secrets and variables → Actions](https://github.com/BuzinD/ai-for-developers-project-387/settings/secrets/actions). Проверьте модель, события и права перед слиянием в `master`. Подробнее в [инструкции OpenCode](https://opencode.ai/docs/github/).
+Перед первым запуском установите [OpenCode GitHub App](https://github.com/apps/opencode-agent) для проекта 387. Для Big Pickle отдельный ключ модели не нужен. Проверьте модель, события и права перед слиянием в `master`. Подробнее в [инструкции OpenCode](https://opencode.ai/docs/github/).
+
+[Бесплатный доступ к Big Pickle](https://opencode.ai/docs/console/models/) действует ограниченное время. Провайдер может использовать данные запросов для улучшения модели. Не передавайте агенту секреты и персональные данные.
 
 Начните новый комментарий с команды. Поддерживаются обсуждения issue и PR (`issue_comment`) и комментарии к строкам diff (`pull_request_review_comment`). Оба события принимаются только при `created`. Допускаются пользователи с ролью `OWNER`, `MEMBER` или `COLLABORATOR`. Боты, правки комментариев и PR из форков не запускают модель.
 
