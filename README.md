@@ -10,9 +10,29 @@
 
 ## Трекер и материалы первого проекта
 
-Задачи и спецификации проекта 387 ведём в [локальном трекере](https://github.com/BuzinD/ai-for-developers-project-387/tree/master/.scratch). [Правила работы с тикетами](docs/agents/issue-tracker.md).
+Задачи и спецификации проекта 387 ведём в [GitHub Issues](https://github.com/BuzinD/ai-for-developers-project-387/issues). [Правила работы с тикетами](docs/agents/issue-tracker.md).
 
 В проекте 386 зафиксированы [исходная спецификация](https://github.com/BuzinD/ai-for-developers-project-386/blob/14314eb231abdd5a5d5674da7bed89acf0c730cf/.scratch/call-booking/spec.md), [карта решений](https://github.com/BuzinD/ai-for-developers-project-386/blob/14314eb231abdd5a5d5674da7bed89acf0c730cf/.scratch/call-booking/map.md) и [решение о данных гостя](https://github.com/BuzinD/ai-for-developers-project-386/blob/14314eb231abdd5a5d5674da7bed89acf0c730cf/.scratch/call-booking/issues/01-booking-data.md#answer).
+
+## OpenCode в GitHub Actions
+
+[Workflow OpenCode](.github/workflows/opencode.yml) отвечает на вопросы, готовит спецификации и тикеты, а по запросу вносит изменения через PR. Модель — `openai/gpt-4.1-mini`. Команды `mentions` — `/opencode` и `/oc`.
+
+Перед первым запуском установите [OpenCode GitHub App](https://github.com/apps/opencode-agent) для проекта 387 и добавьте `OPENAI_API_KEY` в [Settings → Secrets and variables → Actions](https://github.com/BuzinD/ai-for-developers-project-387/settings/secrets/actions). Проверьте модель, события и права перед слиянием в `master`. Подробнее в [инструкции OpenCode](https://opencode.ai/docs/github/).
+
+Начните новый комментарий с команды. Поддерживаются обсуждения issue и PR (`issue_comment`) и комментарии к строкам diff (`pull_request_review_comment`). Оба события принимаются только при `created`. Допускаются пользователи с ролью `OWNER`, `MEMBER` или `COLLABORATOR`. Боты, правки комментариев и PR из форков не запускают модель.
+
+На раннере устанавливаются [скиллы первого проекта](https://github.com/mattpocock/skills/tree/58af1d77d729302e277e034758973e42561a63f8/skills), включая `to-spec`, `to-tickets` и `implement-spec`. GitHub App отвечает в обсуждении и работает с Git. Команды `gh` получают `GH_TOKEN` с правом записи в Issues. Для одного номера issue или PR одновременно работает один агент. Лимит задания — 20 минут.
+
+Для проверки создайте [issue](https://github.com/BuzinD/ai-for-developers-project-387/issues/new) и отправьте команды отдельными комментариями, дожидаясь ответа на каждую.
+
+```text
+/oc explain this issue
+/oc Прочитай docs/agents/ и AGENTS.md. Назови адрес трекера, доступные скиллы и команду полной проверки.
+/opencode Дополни описание workflow в README.md примером вызова to-spec и открой PR.
+```
+
+Ответ появится в обсуждении, изменения — в PR. В [Actions → OpenCode](https://github.com/BuzinD/ai-for-developers-project-387/actions/workflows/opencode.yml) видны журнал, результат проверки доступа и статус задания.
 
 ## Сценарий записи на звонок
 
@@ -88,7 +108,7 @@ docker run --rm -e PORT=10000 -p 127.0.0.1:10000:10000 call-calendar
 
 ## Проверки
 
-`make check` запускает `mise run check` из корня проекта. Ту же задачу mise выполняют хук `pre-push` и GitHub Actions при каждом push. Хук `commit-msg` проверяет формат Conventional Commits.
+`make check` запускает `mise run check` из корня проекта. Ту же задачу mise выполняет хук `pre-push`. Хук `commit-msg` проверяет формат Conventional Commits.
 
 Чтобы прогнать сценарий записи и проверку конфликта в браузере, установите Chromium для Playwright и запустите тесты. Playwright сам запускает тестовые экземпляры API и фронтенда.
 
@@ -100,7 +120,7 @@ make test-e2e
 | Команда | Проверка |
 | --- | --- |
 | `make generate-check` | OpenAPI, Go-код и TypeScript SDK соответствуют TypeSpec. |
-| `make lint` | golangci-lint с `gofmt`, Oxlint, Oxfmt, ShellCheck и jactionlint для `check.yml` и `release-please.yml`. |
+| `make lint` | golangci-lint с `gofmt`, Oxlint, Oxfmt, ShellCheck и jactionlint для `opencode.yml`. |
 | `make typecheck` | Типы фронтенда через `tsc -b`. |
 | `make test` | HTTP-проверки каталога, календаря, создания типов, записи и списка предстоящих встреч. |
 | `make test-e2e` | Сценарий записи с проверкой списка владельца и обработка конфликта слотов в Chromium. |
@@ -108,7 +128,9 @@ make test-e2e
 
 Чтобы применить форматирование фронтенда, выполните `make format`.
 
-## Релизы
+## Релизы первого проекта
+
+В проекте 387 workflow Release Please пока отсутствует. Ниже описана настройка проекта 386.
 
 После push в `master` Release Please собирает изменения из Conventional Commits в release PR с новой версией и changelog. После слияния этого PR workflow публикует тег и GitHub Release. [Документация Release Please Action](https://github.com/googleapis/release-please-action)
 

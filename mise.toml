@@ -37,8 +37,7 @@ run = [
   "golangci-lint run ./...",
   "npm run lint --workspace frontend",
   "shellcheck scripts/generate-api.sh",
-  "jactionlint .github/workflows/check.yml",
-  "jactionlint .github/workflows/release-please.yml",
+  "jactionlint .github/workflows/opencode.yml",
 ]
 
 [tasks.typecheck]

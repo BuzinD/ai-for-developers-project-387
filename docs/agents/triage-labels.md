@@ -1,6 +1,6 @@
 # Triage labels
 
-Use the following values in a local ticket's `Status:` line.
+Use one of these GitHub labels on each issue in project 387. Replace the previous triage label when the status changes. Use GitHub's open and closed states for the issue lifecycle.
 
 | Role | Value | Meaning |
 | --- | --- | --- |
