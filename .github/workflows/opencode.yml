@@ -1,0 +1,79 @@
+name: OpenCode
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+
+permissions: {}
+
+jobs:
+  authorize:
+    if: >-
+      github.event.comment.user.type == 'User' &&
+      github.event.comment.user.login == github.actor &&
+      github.actor == github.triggering_actor &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
+      (startsWith(github.event.comment.body, '/oc') || startsWith(github.event.comment.body, '/opencode'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      pull-requests: read
+    outputs:
+      allowed: ${{ steps.guard.outputs.allowed }}
+    steps:
+      - id: guard
+        name: Check command and PR origin
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          jq -e '.comment.body | test("^/(oc|opencode)(\\s|$)"; "i")' "$GITHUB_EVENT_PATH" >/dev/null || exit 0
+          if jq -e '.pull_request or .issue.pull_request' "$GITHUB_EVENT_PATH" >/dev/null; then
+            number=$(jq -r '.pull_request.number // .issue.number' "$GITHUB_EVENT_PATH")
+            head_repo=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$number" --jq '.head.repo.full_name')
+            [[ "$head_repo" == "$GITHUB_REPOSITORY" ]] || exit 0
+          fi
+          echo "allowed=true" >> "$GITHUB_OUTPUT"
+
+  opencode:
+    needs: authorize
+    if: needs.authorize.outputs.allowed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: opencode-${{ github.event.issue.number || github.event.pull_request.number }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Install project skills and check Issues access
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SKILLS_REV: 58af1d77d729302e277e034758973e42561a63f8
+        run: |
+          curl -fsSL "https://codeload.github.com/mattpocock/skills/tar.gz/$SKILLS_REV" |
+            tar -xz -C "$RUNNER_TEMP"
+          source_dir="$RUNNER_TEMP/skills-$SKILLS_REV/skills"
+          mkdir -p .opencode/skills
+          cp -R "$source_dir"/{engineering,productivity}/*/ .opencode/skills/
+          echo '/.opencode/skills/' >> .git/info/exclude
+          for skill in to-spec to-tickets implement-spec tdd code-review; do
+            grep -Fx "name: $skill" ".opencode/skills/$skill/SKILL.md"
+          done
+          gh issue list --repo "$GITHUB_REPOSITORY" --limit 1 --json number
+
+      - name: Run OpenCode
+        uses: anomalyco/opencode/github@f4e363c8295fa90a03dddc451882fffe8fbce357 # v1.19.6
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        with:
+          model: openai/gpt-4.1-mini
+          mentions: /opencode,/oc
