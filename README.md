@@ -16,7 +16,7 @@
 
 ## OpenCode в GitHub Actions
 
-[Workflow OpenCode](.github/workflows/opencode.yml) отвечает на вопросы, готовит спецификации и тикеты, а по запросу вносит изменения через PR. Модель — `openai/gpt-4.1-mini`. Команды `mentions` — `/opencode` и `/oc`.
+[Workflow OpenCode](.github/workflows/opencode.yml) отвечает на вопросы, готовит спецификации и тикеты, а по запросу вносит изменения через PR. Модель — `openai/gpt-6-luna`. Команды `mentions` — `/opencode` и `/oc`.
 
 Перед первым запуском установите [OpenCode GitHub App](https://github.com/apps/opencode-agent) для проекта 387 и добавьте `OPENAI_API_KEY` в [Settings → Secrets and variables → Actions](https://github.com/BuzinD/ai-for-developers-project-387/settings/secrets/actions). Проверьте модель, события и права перед слиянием в `master`. Подробнее в [инструкции OpenCode](https://opencode.ai/docs/github/).
 

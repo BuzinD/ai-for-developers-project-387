@@ -75,5 +75,5 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         with:
-          model: openai/gpt-4.1-mini
+          model: openai/gpt-6-luna
           mentions: /opencode,/oc
