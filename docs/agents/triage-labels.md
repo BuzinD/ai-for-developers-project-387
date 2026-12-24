@@ -1,6 +1,8 @@
 # Triage labels
 
-Use one of these GitHub labels on each issue in project 387. Replace the previous triage label when the status changes. Use GitHub's open and closed states for the issue lifecycle.
+For incoming reports, use one category (`bug` or `enhancement`) and one status from the table. Replace the previous status when it changes. Use GitHub's open and closed states for the issue lifecycle.
+
+Automatic triage only handles new reports without a status or with `needs-triage`. It can ask questions (`needs-info`) or leave the decision to a maintainer (`needs-triage`). Apply `ready-for-agent` **at creation** to specs from `to-spec` and tickets from `to-tickets`. Skip automatic triage for prepared work even if a different token created it.
 
 | Role | Value | Meaning |
 | --- | --- | --- |

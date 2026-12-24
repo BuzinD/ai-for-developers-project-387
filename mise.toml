@@ -32,12 +32,12 @@ description = "Check that API artifacts match the TypeSpec contract"
 run = "bash scripts/generate-api.sh check"
 
 [tasks.lint]
-description = "Lint Go, frontend sources, and the project workflow"
+description = "Lint Go, frontend sources, scripts, and OpenCode workflows"
 run = [
   "golangci-lint run ./...",
   "npm run lint --workspace frontend",
-  "shellcheck scripts/generate-api.sh",
-  "jactionlint .github/workflows/opencode.yml",
+  "shellcheck scripts/*.sh",
+  "jactionlint .github/workflows/opencode.yml .github/workflows/triage.yml",
 ]
 
 [tasks.typecheck]
