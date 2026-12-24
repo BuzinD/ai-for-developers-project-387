@@ -16,25 +16,15 @@
 
 ## OpenCode в GitHub Actions
 
-[Workflow OpenCode](.github/workflows/opencode.yml) отвечает на вопросы, готовит спецификации и тикеты, а по запросу вносит изменения через PR. Модель — `opencode/big-pickle`. Команды `mentions` — `/opencode` и `/oc`.
+[Workflow OpenCode](.github/workflows/opencode.yml) отвечает на вопросы, готовит спецификации и тикеты, а по запросу вносит изменения через PR. Модель — `opencode/big-pickle`. Команды — `/opencode` и `/oc`.
 
-Перед первым запуском установите [OpenCode GitHub App](https://github.com/apps/opencode-agent) для проекта 387. Для Big Pickle отдельный ключ модели не нужен. Проверьте модель, события и права перед слиянием в `master`. Подробнее в [инструкции OpenCode](https://opencode.ai/docs/github/).
+[OpenCode CLI](https://opencode.ai/docs/cli/) запускается на раннере. Версия 1.19.6 и контрольная сумма зафиксированы в [скрипте установки](scripts/install-opencode.sh). Для Big Pickle отдельный ключ модели не нужен.
 
 [Бесплатный доступ к Big Pickle](https://opencode.ai/docs/console/models/) действует ограниченное время. Провайдер может использовать данные запросов для улучшения модели. Не передавайте агенту секреты и персональные данные.
 
-Начните новый комментарий с команды. Поддерживаются обсуждения issue и PR (`issue_comment`) и комментарии к строкам diff (`pull_request_review_comment`). Оба события принимаются только при `created`. Допускаются пользователи с ролью `OWNER`, `MEMBER` или `COLLABORATOR`. Боты, правки комментариев и PR из форков не запускают модель.
+Начните новый комментарий с `/oc ` или `/opencode ` и текста команды. В обсуждении issue и PR приходит `issue_comment`. Для комментария к строке приходит `pull_request_review_comment`, который передаёт путь, строку, сторону, коммит и фрагмент diff. Принимаются только новые комментарии пользователей с ролью `OWNER`, `MEMBER` или `COLLABORATOR`. Боты, редактирование комментариев, повторный запуск другим пользователем и ветки форков исключены.
 
-На раннере устанавливаются [скиллы первого проекта](https://github.com/mattpocock/skills/tree/58af1d77d729302e277e034758973e42561a63f8/skills), включая `to-spec`, `to-tickets` и `implement-spec`. GitHub App отвечает в обсуждении и работает с Git. Команды `gh` получают `GH_TOKEN` с правом записи в Issues. Для одного номера issue или PR одновременно работает один агент. Лимит задания — 20 минут.
-
-Для проверки создайте [issue](https://github.com/BuzinD/ai-for-developers-project-387/issues/new) и отправьте команды отдельными комментариями, дожидаясь ответа на каждую.
-
-```text
-/oc explain this issue
-/oc Прочитай docs/agents/ и AGENTS.md. Назови адрес трекера, доступные скиллы и команду полной проверки.
-/opencode Дополни описание workflow в README.md примером вызова to-spec и открой PR.
-```
-
-Ответ появится в обсуждении, изменения — в PR. В [Actions → OpenCode](https://github.com/BuzinD/ai-for-developers-project-387/actions/workflows/opencode.yml) видны журнал, результат проверки доступа и статус задания.
+При работе с исходным issue шаг с моделью получает `GH_TOKEN` из `GITHUB_TOKEN` для записи в Issues. При правке PR обсуждение читается заранее, установка зависимостей и модель работают без токена GitHub. В обоих случаях доступны [навыки проекта](https://github.com/mattpocock/skills/tree/58af1d77d729302e277e034758973e42561a63f8/skills) и до 25 минут работы. В [Actions → OpenCode](https://github.com/BuzinD/ai-for-developers-project-387/actions/workflows/opencode.yml) видны допуск, подготовка, результат и публикация. Для проверки в issue достаточно комментария `/oc Прочитай AGENTS.md и назови команды проверки проекта.`
 
 ### Автотриаж новых обращений
 
@@ -44,7 +34,7 @@
 
 Инструкция передаётся в [`opencode run`](https://opencode.ai/docs/cli/) вместе с описанием и комментариями. Модель читает код и тесты без доступа к токену. Отдельный шаг проверяет ответ, сверяет время обновления issue и через `gh` публикует разбор. Если нужны уточнения, агент задаёт вопросы и ставит `needs-info`. В остальных случаях решение остаётся за владельцем (`needs-triage`).
 
-Для проверки откройте новое [обращение](https://github.com/BuzinD/ai-for-developers-project-387/issues/new) без меток. Опишите потребность своими словами. Проверьте комментарий и статус в [Actions → Issue triage](https://github.com/BuzinD/ai-for-developers-project-387/actions/workflows/triage.yml). Затем создайте тестовое issue с `ready-for-agent` сразу при открытии. Задание должно получить статус `skipped`. При публикации спецификации и тикетов через `gh` шаг OpenCode получает `GH_TOKEN` из `GITHUB_TOKEN` с правом `issues: write`. Для созданных так issues [GitHub не запускает новый workflow](https://docs.github.com/en/actions/concepts/security/github_token).
+Для проверки откройте новое [обращение](https://github.com/BuzinD/ai-for-developers-project-387/issues/new) без меток. Опишите потребность своими словами. Проверьте комментарий в issue и статус в [Actions → Issue triage](https://github.com/BuzinD/ai-for-developers-project-387/actions/workflows/triage.yml). Затем создайте тестовое issue с `ready-for-agent` сразу при открытии. Задание должно получить статус `skipped`. При публикации спецификации и тикетов через `gh` шаг OpenCode получает `GH_TOKEN` из `GITHUB_TOKEN` с правом `issues: write`. Для созданных так issues [GitHub не запускает новый workflow](https://docs.github.com/en/actions/concepts/security/github_token).
 
 ### От обращения к реализации
 
@@ -52,6 +42,31 @@
 2. После согласования поведения и границ тестирования напишите `/oc По всей переписке выполни to-spec. Опубликуй спецификацию с основным, негативным и соседним сценариями и верни ссылку сюда.`
 3. Прочитайте спецификацию. Попросите `/oc Выполни to-tickets по опубликованной спецификации. Покажи разбиение и зависимости до публикации.` После одобрения попросите опубликовать тикеты как подзадачи спецификации, связать их зависимостями и оставить ссылки в исходном issue.
 4. Сверьте критерии приёмки и зависимости. В исходном issue **человек** подтверждает объём отдельным комментарием со ссылками на спецификацию и каждый тикет. Передайте постоянную ссылку на комментарий в команду `/oc implement-spec`. Агент проверит согласование и включит ссылку в PR. Если объём существенно изменился, согласуйте его заново.
+
+### Доступ и публикация PR
+
+Сначала включите workflow, скрипты и `REVIEW.md` в основную ветку. Если в базовой ветке ещё нет критериев, авторевью запросит ручную проверку. До команды реализации добавьте [секрет Actions](https://github.com/BuzinD/ai-for-developers-project-387/settings/secrets/actions) `AGENT_GITHUB_TOKEN`. Используйте fine-grained PAT владельца только для этого репозитория с записью в Contents и Pull requests, без прав на Actions, Workflows и Administration. Проверьте права отдельно при изменении workflow.
+
+В исходном issue вызовите `/oc implement-spec` со ссылками на спецификацию, тикеты и подтверждение. Агент коммитит в рабочую ветку и заполняет [шаблон](.github/pull_request_template.md) в итоговом ответе. Отдельное задание получает коммиты через Git bundle, проверяет ветку и отправляет их без force push. Только шаг push и создания PR получает PAT. Это позволяет автоматически запустить CI и ревью. Ответы в обсуждении публикуются встроенным токеном. При изменении head во время работы устаревшие правки нужно перепроверить. Повторный запуск одной публикации не использует старые коммиты. Для нового вызова агента нужен повтор всего workflow.
+
+### Ревью и бюджет
+
+[Независимый ревьюер](.github/workflows/review.yml) запускается при открытии, обновлении ветки, повторном открытии и переводе PR из черновика. Новый запуск отменяет прежний для этого номера. Допускаются доверенные авторы, включая владельца и OpenCode, и ветки этого репозитория. Ревьюер читает [REVIEW.md](REVIEW.md) с базовой ветки, связанные issues, согласование, diff, предыдущие замечания и CI. Код PR он не запускает. У модели только чтение и 20 минут. Отдельное задание с `pull-requests: write` сверяет head и публикует результат через `gh pr comment`. Решение об исправлениях принимает человек.
+
+Проверьте каждое замечание и объясните отклонённые. Две отдельные команды для подтверждённых проблем могут выглядеть так.
+
+- В обсуждении PR — `/oc Добавь регрессионный сценарий для подтверждённой ошибки и покажи отказ до исправления.`
+- На строке diff — `/oc Исправь этот случай и проверь соседний сценарий.`
+
+Обе команды используют ту же ветку. Ждите обновления SHA и завершения нового CI. Для вопросов и правок вместе разрешены **три попытки на PR**. [Счётчик](scripts/pr-budget.sh) суммирует `run_attempt` по всем страницам истории OpenCode с именем `agent-pr-N`. Учитываются отмена, тайм-аут и Re-run. Текст комментария-отчёта счётчик не меняет. Лимит зависит от сохранности истории и настроек администратора. У другого PR свой бюджет. Автотриаж, автоматическое ревью и обсуждение исходного issue учитываются отдельно.
+
+Для демонстрации на учебном PR после трёх попыток отправьте `/oc Покажи статус`. Убедитесь в журнале, что шаг модели пропущен. Приложите к обсуждению ссылку на запуск. При остановке отчёт содержит «нужен человек», SHA, логи и причину — `limit_exhausted`, `timeout`, `infra` (включая отсутствие секрета) или `agent_failed`. Неясный сбой разбирайте по логам. Дальнейшие действия выбирает человек.
+
+### CI и решение о слиянии
+
+[CI](.github/workflows/ci.yml) проверяет новые коммиты, заголовок PR, линтеры, тесты, генерацию и сборку. В [правилах ветки master](https://github.com/BuzinD/ai-for-developers-project-387/settings/branches) включите обязательные статусы **Calendar checks** и **Calendar browser** после их первого запуска. Если тариф мешает, зафиксируйте ограничение в PR и вручную проверьте `gh pr checks NUMBER` и `gh pr view NUMBER --json headRefOid`.
+
+Браузерное задание запускает API и Chromium на точном head SHA. Откройте артефакт `calendar-<SHA>-<run_id>-<attempt>` из последнего CI. Сверьте `head-sha.txt` с head PR, прочтите `scenarios.log`, откройте нужный trace командой `npm exec --workspace frontend -- playwright show-trace /путь/к/trace.zip`. Записи сохраняются и при успехе на 14 дней. После push повторите проверку на новом SHA. Заполните в PR ссылки на CI и артефакт, которые ещё отсутствовали при открытии. Человек фиксирует решение о мерже с SHA и проверяет Conventional Commit и `Refs: #N` в итоговом сообщении.
 
 ## Сценарий записи на звонок
 
@@ -141,19 +156,17 @@ make test-e2e
 | `make generate-check` | OpenAPI, Go-код и TypeScript SDK соответствуют TypeSpec. |
 | `make lint` | golangci-lint с `gofmt`, Oxlint, Oxfmt, ShellCheck и jactionlint для `opencode.yml` и `triage.yml`. |
 | `make typecheck` | Типы фронтенда через `tsc -b`. |
-| `make test` | HTTP-проверки каталога, календаря, создания типов, записи и списка предстоящих встреч. |
+| `make test` | HTTP-проверки календаря и проверка лимита запусков OpenCode на примерах истории Actions. |
 | `make test-e2e` | Сценарий записи с проверкой списка владельца и обработка конфликта слотов в Chromium. |
 | `make build` | Go-сервер и фронтенд собираются. Сборка фронтенда включает проверку типов. |
 
 Чтобы применить форматирование фронтенда, выполните `make format`.
 
-## Релизы первого проекта
+## Release Please
 
-В проекте 387 workflow Release Please пока отсутствует. Ниже описана настройка проекта 386.
+[Release Please](.github/workflows/release.yml) проверяет push в `master`. По подходящим Conventional Commits (например, `feat` или `fix`) он создаёт или обновляет [release-PR](https://github.com/BuzinD/ai-for-developers-project-387/pulls) с `CHANGELOG.md` и `version.txt`. Проверьте [журнал](https://github.com/BuzinD/ai-for-developers-project-387/actions/workflows/release.yml) и предложенную версию. Решение о слиянии остаётся за человеком.
 
-После push в `master` Release Please собирает изменения из Conventional Commits в release PR с новой версией и changelog. После слияния этого PR workflow публикует тег и GitHub Release. [Документация Release Please Action](https://github.com/googleapis/release-please-action)
-
-Workflow использует встроенный `GITHUB_TOKEN`. Для создания release PR в настройках GitHub Actions репозитория разрешите Actions создавать pull requests. Push-проверка запускается после слияния release PR в `master`. [Поведение `GITHUB_TOKEN`](https://docs.github.com/en/actions/concepts/security/github_token)
+В [Settings → Actions → General](https://github.com/BuzinD/ai-for-developers-project-387/settings/actions) разрешите **Allow GitHub Actions to create and approve pull requests** для встроенного токена. Если создание PR завершилось ошибкой, исправьте настройку и повторите неуспешный запуск. Проверьте, требуется ли [подтверждение проверок для PR от GITHUB_TOKEN](https://docs.github.com/en/actions/concepts/security/github_token). Инструкция по [Release Please Action](https://github.com/googleapis/release-please-action).
 
 ---
 

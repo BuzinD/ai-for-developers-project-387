@@ -13,6 +13,7 @@ export default defineConfig({
   use: {
     baseURL: webOrigin,
     browserName: 'chromium',
+    trace: process.env.PLAYWRIGHT_TRACE === 'on' ? 'on' : 'off',
   },
   webServer: [
     {

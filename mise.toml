@@ -36,8 +36,8 @@ description = "Lint Go, frontend sources, scripts, and OpenCode workflows"
 run = [
   "golangci-lint run ./...",
   "npm run lint --workspace frontend",
-  "shellcheck scripts/*.sh",
-  "jactionlint .github/workflows/opencode.yml .github/workflows/triage.yml",
+  "shellcheck scripts/*.sh scripts/tests/*.sh",
+  "jactionlint .github/workflows/ci.yml .github/workflows/opencode.yml .github/workflows/review.yml .github/workflows/triage.yml .github/workflows/release.yml",
 ]
 
 [tasks.typecheck]
@@ -46,7 +46,7 @@ run = "npm run typecheck --workspace frontend"
 
 [tasks.test]
 description = "Run the Go HTTP tests"
-run = "go test -count=1 ./..."
+run = ["go test -count=1 ./...", "bash scripts/tests/pr-budget.sh"]
 
 [tasks.test-e2e]
 description = "Run the browser scenarios against the real application"
